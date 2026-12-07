@@ -2,13 +2,17 @@ name: Build Lich
 on:
   workflow_dispatch:
   push:
-    paths: ['lich.zip']
+    paths: ['lich*.zip', '.github/workflows/lich.yml']
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o lich.zip -d proj
+        with: {fetch-depth: 0}
+      - run: |
+          f=$(git log -1 --format= --name-only -- 'lich*.zip' | head -1)
+          echo "Using $f"
+          unzip -o "$f" -d proj
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
